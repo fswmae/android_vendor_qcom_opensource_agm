@@ -855,6 +855,11 @@ force_configure:
                 (device_get_start_refcnt(mod->dev_obj) > 0)) {
                 AGM_LOGE("device obj:%s in started state, start ref_cnt:%d miid %x mid %x tag %x\n",
                              mod->dev_obj->name, device_get_start_refcnt(mod->dev_obj), mod->miid, mod->mid, mod->tag);
+                /* Hold a start reference for this graph. Another graph
+                 * (for example the ringtone) may stop the endpoint while
+                 * this graph still uses it; device_start on a started
+                 * device only increments the refcnt. */
+                device_start(mod->dev_obj);
                 mod->is_configured = true;
                 continue;
             } else {
@@ -1576,6 +1581,7 @@ int graph_add(struct graph_obj *graph_obj,
                 (device_get_start_refcnt(mod->dev_obj) > 0)) {
                 AGM_LOGE("device obj:%s in started state, start ref_cnt:%d\n",
                       mod->dev_obj->name, device_get_start_refcnt(mod->dev_obj));
+                device_start(mod->dev_obj);
                 mod->is_configured = true;
                 continue;
             }
